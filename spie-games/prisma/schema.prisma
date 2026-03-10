@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id
+  name         String
+  email        String         @unique
+  password     String
+  role         Role           @default(USER)
+  createdAt    DateTime       @default(now())
+  Player       Player[]
+  Registration Registration[]
+}
+
+model Game {
+  id          String       @id
+  name        String
+  description String?
+  platform    String?
+  maxPlayers  Int?
+  createdAt   DateTime     @default(now())
+  Event       Event[]
+  Tournament  Tournament[]
+}
+
+model Tournament {
+  id        String         @id
+  name      String
+  type      TournamentType
+  gameId    String
+  eventId   String?
+  createdAt DateTime       @default(now())
+  Match     Match[]
+  Team      Team[]
+  Event     Event?         @relation(fields: [eventId], references: [id])
+  game      Game           @relation(fields: [gameId], references: [id])
+}
+
+model Event {
+  id              String         @id
+  title           String
+  description     String?
+  date            DateTime
+  maxParticipants Int?
+  gameId          String
+  createdAt       DateTime       @default(now())
+  game            Game           @relation(fields: [gameId], references: [id])
+  Registration    Registration[]
+  Tournament      Tournament[]
+}
+
+model Match {
+  id                        String      @id
+  tournamentId              String
+  teamAId                   String?
+  teamBId                   String?
+  scoreA                    Int?
+  scoreB                    Int?
+  winnerId                  String?
+  round                     Int
+  status                    MatchStatus @default(PENDING)
+  createdAt                 DateTime    @default(now())
+  Team_Match_teamAIdToTeam  Team?       @relation("Match_teamAIdToTeam", fields: [teamAId], references: [id])
+  Team_Match_teamBIdToTeam  Team?       @relation("Match_teamBIdToTeam", fields: [teamBId], references: [id])
+  Tournament                Tournament  @relation(fields: [tournamentId], references: [id])
+  Team_Match_winnerIdToTeam Team?       @relation("Match_winnerIdToTeam", fields: [winnerId], references: [id])
+}
+
+model Player {
+  id        String   @id
+  nickname  String
+  userId    String?
+  teamId    String?
+  createdAt DateTime @default(now())
+  Team      Team?    @relation(fields: [teamId], references: [id])
+  User      User?    @relation(fields: [userId], references: [id])
+}
+
+model Registration {
+  id        String   @id
+  userId    String
+  eventId   String
+  createdAt DateTime @default(now())
+  Event     Event    @relation(fields: [eventId], references: [id])
+  User      User     @relation(fields: [userId], references: [id])
+}
+
+model Team {
+  id                         String     @id
+  name                       String
+  tournamentId               String
+  createdAt                  DateTime   @default(now())
+  Match_Match_teamAIdToTeam  Match[]    @relation("Match_teamAIdToTeam")
+  Match_Match_teamBIdToTeam  Match[]    @relation("Match_teamBIdToTeam")
+  Match_Match_winnerIdToTeam Match[]    @relation("Match_winnerIdToTeam")
+  Player                     Player[]
+  Tournament                 Tournament @relation(fields: [tournamentId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum MatchStatus {
+  PENDING
+  ONGOING
+  FINISHED
+}
+
+enum TournamentType {
+  SINGLE_ELIMINATION
+  DOUBLE_ELIMINATION
+  ROUND_ROBIN
+}
