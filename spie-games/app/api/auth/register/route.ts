@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { signToken } from '@/app/lib/auth';
 
 export async function POST(req: NextRequest) {
-  const { name, email, password, role } = await req.json();
+  const { name, email, password } = await req.json();
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
@@ -13,9 +13,13 @@ export async function POST(req: NextRequest) {
 
   const hashedPassword = await bcrypt.hash(password, 10);
   const user = await prisma.user.create({
-    data: { name, email, password: hashedPassword, role },
-  });
+  data: {
+    name,
+    email,
+    password: hashedPassword
+  },
+});
 
   const token = signToken({ id: user.id, role: user.role });
-  return NextResponse.json({ token, user: { id: user.id, name, email, role } });
+  return NextResponse.json({ token, user: { id: user.id, name, email } });
 }
