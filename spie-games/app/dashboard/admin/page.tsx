@@ -13,11 +13,6 @@ export default function AdminPage() {
     link: "/dashboard/admin/events",
   },
   {
-    title: "Gestionar Torneos",
-    description: "Crear y organizar torneos para los diferentes juegos.",
-    link: "/dashboard/admin/tournaments",
-  },
-  {
     title: "Gestionar Inscripciones",
     description: "Ver y administrar los jugadores registrados en eventos.",
     link: "/dashboard/admin/registrations",

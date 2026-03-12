@@ -5,7 +5,6 @@ export async function GET() {
   const games = await prisma.game.findMany({
     include: {
       Event: true,
-      Tournament: true,
     },
     orderBy: {
       createdAt: "desc",

@@ -9,11 +9,6 @@ interface Game {
   name: string;
 }
 
-interface Tournament {
-  id: string;
-  title: string;
-  date: string;
-}
 
 interface Event {
   id: string;
@@ -24,28 +19,21 @@ interface Event {
 export default function DashboardPage() {
 
   const [games, setGames] = useState<Game[]>([]);
-  const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
 
   const loadData = async () => {
 
-  const [gamesRes, tournamentsRes, eventsRes] = await Promise.all([
+  const [gamesRes, eventsRes] = await Promise.all([
     fetch("/api/games"),
-    fetch("/api/tournaments"),
     fetch("/api/events")
   ]);
 
   const gamesJson = await gamesRes.json();
-  const tournamentsJson = await tournamentsRes.json();
   const eventsJson = await eventsRes.json();
 
   const gamesData =
     Array.isArray(gamesJson) ? gamesJson : gamesJson.games || gamesJson.data || [];
 
-  const tournamentsData =
-    Array.isArray(tournamentsJson)
-      ? tournamentsJson
-      : tournamentsJson.tournaments || tournamentsJson.data || [];
 
   const eventsData =
     Array.isArray(eventsJson)
@@ -53,7 +41,6 @@ export default function DashboardPage() {
       : eventsJson.events || eventsJson.data || [];
 
   setGames(gamesData);
-  setTournaments(tournamentsData);
   setEvents(eventsData);
 };
 
@@ -62,8 +49,6 @@ export default function DashboardPage() {
   }, []);
 
   const upcomingEvents = events.slice(0, 3);
-  const recentTournaments = tournaments.slice(0, 3);
-
   return (
     <div className="min-h-screen bg-linear-to-b from-black via-gray-900 to-black text-white p-8">
 
@@ -91,13 +76,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 flex items-center gap-4">
-          <Trophy className="text-red-500" size={32} />
-          <div>
-            <p className="text-gray-400 text-sm">Torneos</p>
-            <p className="text-2xl font-bold">{tournaments.length}</p>
-          </div>
-        </div>
 
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 flex items-center gap-4">
           <Calendar className="text-red-500" size={32} />
@@ -137,41 +115,6 @@ export default function DashboardPage() {
 
         </div>
 
-        {/* TORNEOS */}
-
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 hover:border-red-500 hover:shadow-[0_0_25px_rgba(255,0,0,0.4)] transition">
-
-          <div className="flex items-center gap-3 mb-4">
-            <Trophy className="text-red-500" />
-            <h2 className="text-2xl font-bold text-red-400">
-              Torneos
-            </h2>
-          </div>
-
-          <ul className="mb-6 space-y-2">
-
-            {recentTournaments.map(t => (
-              <li
-                key={t.id}
-                className="flex justify-between items-center bg-gray-800 rounded px-3 py-2"
-              >
-                <span>{t.title}</span>
-                <span className="text-gray-400 text-sm">
-                  {new Date(t.date).toLocaleDateString()}
-                </span>
-              </li>
-            ))}
-
-          </ul>
-
-          <Link
-            href="/dashboard/tournaments"
-            className="inline-block bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-semibold"
-          >
-            Ver torneos
-          </Link>
-
-        </div>
 
         {/* EVENTOS */}
 

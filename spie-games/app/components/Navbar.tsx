@@ -28,14 +28,6 @@ export default function Navbar() {
         </Link>
 
         <Link
-          href="/dashboard/tournaments"
-          className="relative group text-white font-semibold transition-colors"
-        >
-          Torneos
-          <span className="absolute left-0 -bottom-1 w-0 h-0.5 bg-red-500 transition-all group-hover:w-full"></span>
-        </Link>
-
-        <Link
           href="/dashboard/events"
           className="relative group text-white font-semibold transition-colors"
         >

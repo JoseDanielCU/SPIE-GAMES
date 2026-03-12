@@ -17,69 +17,41 @@ model User {
 }
 
 model Game {
-  id          String       @id @default(uuid())
+  id          String   @id @default(uuid())
   name        String
   description String?
   platform    String?
   maxPlayers  Int?
-  createdAt   DateTime     @default(now())
+  createdAt   DateTime @default(now())
   Event       Event[]
-  Tournament  Tournament[]
-}
-
-model Tournament {
-  id        String         @id @default(uuid())
-  name      String
-  type      TournamentType
-  gameId    String
-  eventId   String?
-  createdAt DateTime       @default(now())
-  Match     Match[]
-  Team      Team[]
-  Event     Event?         @relation(fields: [eventId], references: [id])
-  game      Game           @relation(fields: [gameId], references: [id])
 }
 
 model Event {
-  id              String         @id @default(uuid())
+  id              String          @id @default(uuid())
   title           String
-  description     String?
+  description     String? // Descripción general
+  type            EventType       @default(GENERAL) // GENERAL o TOURNAMENT
+  tournamentType  TournamentType? // Solo se usa si type=TOURNAMENT
   date            DateTime
   maxParticipants Int?
   gameId          String
-  createdAt       DateTime       @default(now())
-  game            Game           @relation(fields: [gameId], references: [id])
-  Registration    Registration[]
-  Tournament      Tournament[]
-}
+  createdAt       DateTime        @default(now())
 
-model Match {
-  id                        String      @id @default(uuid())
-  tournamentId              String
-  teamAId                   String?
-  teamBId                   String?
-  scoreA                    Int?
-  scoreB                    Int?
-  winnerId                  String?
-  round                     Int
-  status                    MatchStatus @default(PENDING)
-  createdAt                 DateTime    @default(now())
-  Team_Match_teamAIdToTeam  Team?       @relation("Match_teamAIdToTeam", fields: [teamAId], references: [id])
-  Team_Match_teamBIdToTeam  Team?       @relation("Match_teamBIdToTeam", fields: [teamBId], references: [id])
-  Tournament                Tournament  @relation(fields: [tournamentId], references: [id])
-  Team_Match_winnerIdToTeam Team?       @relation("Match_winnerIdToTeam", fields: [winnerId], references: [id])
+  game         Game           @relation(fields: [gameId], references: [id])
+  Registration Registration[]
+  Team         Team[] // Solo si es torneo
+  Match        Match[] // Solo si es torneo
 }
 
 model Player {
-  id        String   @id @default(uuid())
-  name      String
-  nickname  String
-  userId    String?
-  teamId    String?
-  createdAt DateTime @default(now())
-
-  Team         Team?          @relation(fields: [teamId], references: [id])
+  id           String         @id @default(uuid())
+  name         String
+  nickname     String
+  userId       String?
+  createdAt    DateTime       @default(now())
   Registration Registration[]
+  Team         Team?          @relation(fields: [teamId], references: [id])
+  teamId       String?
 }
 
 model Registration {
@@ -95,15 +67,34 @@ model Registration {
 }
 
 model Team {
-  id                         String     @id @default(uuid())
-  name                       String
-  tournamentId               String
-  createdAt                  DateTime   @default(now())
-  Match_Match_teamAIdToTeam  Match[]    @relation("Match_teamAIdToTeam")
-  Match_Match_teamBIdToTeam  Match[]    @relation("Match_teamBIdToTeam")
-  Match_Match_winnerIdToTeam Match[]    @relation("Match_winnerIdToTeam")
-  Player                     Player[]
-  Tournament                 Tournament @relation(fields: [tournamentId], references: [id])
+  id        String   @id @default(uuid())
+  name      String
+  eventId   String
+  createdAt DateTime @default(now())
+
+  Player Player[]
+  Event  Event    @relation(fields: [eventId], references: [id])
+  MatchA Match[]  @relation("Match_teamA")
+  MatchB Match[]  @relation("Match_teamB")
+  MatchW Match[]  @relation("Match_winner")
+}
+
+model Match {
+  id        String      @id @default(uuid())
+  eventId   String
+  teamAId   String?
+  teamBId   String?
+  scoreA    Int?
+  scoreB    Int?
+  winnerId  String?
+  round     Int
+  status    MatchStatus @default(PENDING)
+  createdAt DateTime    @default(now())
+
+  TeamA  Team? @relation("Match_teamA", fields: [teamAId], references: [id])
+  TeamB  Team? @relation("Match_teamB", fields: [teamBId], references: [id])
+  Winner Team? @relation("Match_winner", fields: [winnerId], references: [id])
+  Event  Event @relation(fields: [eventId], references: [id])
 }
 
 enum Role {
@@ -121,4 +112,9 @@ enum TournamentType {
   SINGLE_ELIMINATION
   DOUBLE_ELIMINATION
   ROUND_ROBIN
+}
+
+enum EventType {
+  GENERAL
+  TOURNAMENT
 }

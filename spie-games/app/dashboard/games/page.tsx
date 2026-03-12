@@ -8,10 +8,7 @@ interface Event {
   date: string;
 }
 
-interface Tournament {
-  id: string;
-  name: string;
-}
+
 
 interface Game {
   id: string;
@@ -20,7 +17,6 @@ interface Game {
   platform?: string;
   maxPlayers?: number;
   Event: Event[];
-  Tournament: Tournament[];
 }
 
 export default function GamesPage() {
@@ -57,28 +53,10 @@ export default function GamesPage() {
             <div className="flex flex-wrap gap-3 text-gray-400 text-sm mb-3">
               {game.platform && <span>Plataforma: {game.platform}</span>}
               {game.maxPlayers && <span>Max jugadores: {game.maxPlayers}</span>}
-              <span>Torneos: {game.Tournament.length}</span>
               <span>Eventos: {game.Event.length}</span>
             </div>
 
-            {/* Torneos */}
-            <div className="mt-3">
-              <h3 className="text-red-400 text-sm font-semibold mb-1">Torneos</h3>
-              {game.Tournament.length > 0 ? (
-                <ul className="space-y-1">
-                  {game.Tournament.map((t) => (
-                    <li
-                      key={t.id}
-                      className="text-gray-300 text-sm bg-gray-800 px-2 py-1 rounded hover:bg-gray-700 transition"
-                    >
-                      {t.name}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-gray-500 text-sm">Sin torneos</p>
-              )}
-            </div>
+
 
             {/* Eventos */}
             <div className="mt-3">
